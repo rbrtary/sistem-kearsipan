@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Arsipku — Sistem Informasi Kearsipan Dinamis: kelola surat masuk, surat keluar, disposisi, dan peminjaman arsip.">
+    <title>Arsipku · Sistem Informasi Kearsipan Dinamis</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- SVG icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16v10h-5l-1.5 2.5h-3L9 14H4z"/><path d="M4 14v6h16v-6"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7.5z"/><path d="m10 13.5 4-4"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+        <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></symbol>
+        <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
+        <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V12a4 4 0 0 0 4 4h5.5"/></symbol>
+        <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    </svg>
+
+    <!-- Layar memuat awal -->
+    <div id="bootScreen" class="boot">
+        <span class="brand-logo"><svg><use href="#i-archive"/></svg></span>
+        <span class="spinner spinner-lg" aria-hidden="true"></span>
+        <span class="sr-only">Memuat…</span>
+    </div>
+
+    <!-- ================= AUTH ================= -->
+    <section id="loginPage" class="login hidden">
+        <div class="login-hero">
+            <div class="brand brand-light">
+                <span class="brand-logo"><svg><use href="#i-archive"/></svg></span>
+                <span>Arsipku</span>
+            </div>
+            <div class="hero-copy">
+                <h1>Kelola arsip dinamis<br>tanpa tumpukan kertas.</h1>
+                <p>Catat surat masuk dan keluar, simpan scan-nya, kirim disposisi, dan pantau peminjaman arsip di satu tempat.</p>
+                <ul class="hero-list">
+                    <li><svg><use href="#i-check"/></svg>Nomor agenda &amp; status peminjaman otomatis</li>
+                    <li><svg><use href="#i-check"/></svg>Upload scan surat (PDF/gambar) yang aman</li>
+                    <li><svg><use href="#i-check"/></svg>Disposisi surat masuk dengan status tindak lanjut</li>
+                </ul>
+            </div>
+            <div class="hero-blob blob-1"></div>
+            <div class="hero-blob blob-2"></div>
+        </div>
+
+        <div class="login-panel">
+            <div class="login-card">
+                <h2 id="authTitle">Selamat datang 👋</h2>
+                <p class="muted" id="authSubtitle">Masuk untuk mulai mengelola arsip Anda.</p>
+
+                <div class="tabs" role="tablist" aria-label="Masuk atau daftar">
+                    <button class="tab active" role="tab" aria-selected="true" data-tab="login" id="tab-login">Masuk</button>
+                    <button class="tab" role="tab" aria-selected="false" data-tab="register" id="tab-register">Daftar</button>
+                </div>
+
+                <div id="authMessage" class="auth-msg hidden" role="status"></div>
+
+                <form id="loginForm" novalidate aria-labelledby="tab-login">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" autocomplete="email" maxlength="120" placeholder="nama@email.com" required>
+                        <small class="error-text" data-error-for="loginEmail"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" autocomplete="current-password" maxlength="72" required>
+                        <small class="error-text" data-error-for="loginPassword"></small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+                </form>
+
+                <form id="registerForm" class="hidden" novalidate aria-labelledby="tab-register">
+                    <div class="form-group">
+                        <label for="regNama">Nama Lengkap</label>
+                        <input type="text" id="regNama" autocomplete="name" maxlength="60" required>
+                        <small class="error-text" data-error-for="regNama"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" autocomplete="email" maxlength="120" placeholder="nama@email.com" required>
+                        <small class="error-text" data-error-for="regEmail"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
+                        <small class="error-text" data-error-for="regPassword"></small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Buat Akun</button>
+                </form>
+
+                <p class="hint"><svg><use href="#i-lock"/></svg>Setiap akun punya ruang arsip sendiri. Data Anda tidak bisa dilihat akun lain.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= APP ================= -->
+    <div id="app" class="app hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <span class="brand-logo"><svg><use href="#i-archive"/></svg></span>
+                <span>Arsipku</span>
+            </div>
+            <nav aria-label="Menu utama">
+                <p class="nav-section">Menu</p>
+                <a class="nav-link" href="#/home" data-page="home"><svg><use href="#i-home"/></svg>Dashboard</a>
+                <a class="nav-link" href="#/surat-masuk" data-page="surat-masuk"><svg><use href="#i-inbox"/></svg>Surat Masuk</a>
+                <a class="nav-link" href="#/surat-keluar" data-page="surat-keluar"><svg><use href="#i-send"/></svg>Surat Keluar</a>
+                <a class="nav-link" href="#/peminjaman" data-page="peminjaman"><svg><use href="#i-book"/></svg>Peminjaman Arsip</a>
+                <p class="nav-section">Lainnya</p>
+                <a class="nav-link" href="#/tentang" data-page="tentang"><svg><use href="#i-info"/></svg>Tentang Sistem</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar" id="userAvatar">?</span>
+                <div class="user-meta">
+                    <strong id="userName"></strong>
+                    <span id="userEmail"></span>
+                </div>
+                <button class="icon-btn" id="logoutBtn" title="Keluar" aria-label="Keluar"><svg><use href="#i-logout"/></svg></button>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu"><svg><use href="#i-menu"/></svg></button>
+                <div>
+                    <p class="eyebrow" id="todayLabel"></p>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <span class="sync" id="syncStatus" aria-live="polite"></span>
+            </header>
+
+            <main class="content">
+                <!-- Dashboard -->
+                <section id="page-home" class="page hidden">
+                    <div class="welcome card">
+                        <div>
+                            <h2>Halo, <span id="welcomeName"></span>!</h2>
+                            <p>Berikut ringkasan arsip Anda hari ini.</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <button class="btn btn-light" id="demoDataBtn"><svg><use href="#i-sparkle"/></svg>Isi Data Contoh</button>
+                            <button class="btn btn-light" id="exportJsonBtn"><svg><use href="#i-download"/></svg>Backup JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <a class="stat card" href="#/surat-masuk">
+                            <span class="stat-icon c-indigo"><svg><use href="#i-inbox"/></svg></span>
+                            <div><span class="stat-num" id="statMasuk">0</span><span class="stat-label">Surat Masuk</span></div>
+                        </a>
+                        <a class="stat card" href="#/surat-keluar">
+                            <span class="stat-icon c-sky"><svg><use href="#i-send"/></svg></span>
+                            <div><span class="stat-num" id="statKeluar">0</span><span class="stat-label">Surat Keluar</span></div>
+                        </a>
+                        <a class="stat card" href="#/peminjaman">
+                            <span class="stat-icon c-amber"><svg><use href="#i-book"/></svg></span>
+                            <div><span class="stat-num" id="statDipinjam">0</span><span class="stat-label">Arsip Dipinjam</span></div>
+                        </a>
+                        <a class="stat card" href="#/peminjaman">
+                            <span class="stat-icon c-rose"><svg><use href="#i-alert"/></svg></span>
+                            <div><span class="stat-num" id="statTerlambat">0</span><span class="stat-label">Terlambat Kembali</span></div>
+                        </a>
+                    </div>
+
+                    <div class="dash-grid">
+                        <div class="card panel">
+                            <div class="panel-head">
+                                <h3>Peminjaman aktif</h3>
+                                <a href="#/peminjaman" class="link">Lihat semua →</a>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead><tr><th>Arsip</th><th>Peminjam</th><th>Batas Kembali</th><th>Status</th></tr></thead>
+                                    <tbody id="dashboardPinjam"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card panel">
+                            <div class="panel-head">
+                                <h3>Disposisi belum selesai</h3>
+                                <a href="#/surat-masuk" class="link">Surat masuk →</a>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead><tr><th>Surat</th><th>Tujuan</th><th>Batas</th><th>Status</th></tr></thead>
+                                    <tbody id="dashboardDisposisi"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Surat Masuk -->
+                <section id="page-surat-masuk" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="masuk" placeholder="Cari agenda, no. surat, asal, perihal, kode, lokasi…" aria-label="Cari surat masuk">
+                            </div>
+                            <button class="btn btn-light" data-export="masuk"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="masuk"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th data-table="masuk" data-sort="nomor_agenda">Agenda</th>
+                                    <th data-table="masuk" data-sort="tanggal">Tanggal Terima</th>
+                                    <th data-table="masuk" data-sort="no_surat">No. Surat</th>
+                                    <th data-table="masuk" data-sort="pihak">Asal Surat</th>
+                                    <th data-table="masuk" data-sort="perihal">Perihal</th>
+                                    <th class="th-actions">Aksi</th>
+                                </tr></thead>
+                                <tbody id="table-masuk"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Surat Keluar -->
+                <section id="page-surat-keluar" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="keluar" placeholder="Cari agenda, no. surat, tujuan, perihal, kode, lokasi…" aria-label="Cari surat keluar">
+                            </div>
+                            <button class="btn btn-light" data-export="keluar"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="keluar"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th data-table="keluar" data-sort="nomor_agenda">Agenda</th>
+                                    <th data-table="keluar" data-sort="tanggal">Tanggal Kirim</th>
+                                    <th data-table="keluar" data-sort="no_surat">No. Surat</th>
+                                    <th data-table="keluar" data-sort="pihak">Tujuan</th>
+                                    <th data-table="keluar" data-sort="perihal">Perihal</th>
+                                    <th class="th-actions">Aksi</th>
+                                </tr></thead>
+                                <tbody id="table-keluar"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Peminjaman -->
+                <section id="page-peminjaman" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="pinjam" placeholder="Cari arsip, peminjam, unit…" aria-label="Cari peminjaman">
+                            </div>
+                            <select id="filterStatus" class="select" aria-label="Filter status">
+                                <option value="">Semua status</option>
+                                <option value="Dipinjam">Dipinjam</option>
+                                <option value="Terlambat">Terlambat</option>
+                                <option value="Dikembalikan">Dikembalikan</option>
+                            </select>
+                            <button class="btn btn-light" data-export="pinjam"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="pinjam"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th data-table="pinjam" data-sort="arsip">Arsip</th>
+                                    <th data-table="pinjam" data-sort="nama_peminjam">Peminjam</th>
+                                    <th data-table="pinjam" data-sort="tanggal_pinjam">Tanggal Pinjam</th>
+                                    <th data-table="pinjam" data-sort="tanggal_kembali">Batas Kembali</th>
+                                    <th data-table="pinjam" data-sort="status">Status</th>
+                                    <th class="th-actions">Aksi</th>
+                                </tr></thead>
+                                <tbody id="table-pinjam"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tentang -->
+                <section id="page-tentang" class="page hidden">
+                    <div class="about-grid">
+                        <div class="card panel">
+                            <h3>Akun &amp; Aplikasi</h3>
+                            <dl class="about-list">
+                                <dt>Nama Aplikasi</dt><dd>Arsipku · Sistem Informasi Kearsipan Dinamis</dd>
+                                <dt>Nama</dt><dd id="aboutNama">-</dd>
+                                <dt>Email</dt><dd id="aboutEmail">-</dd>
+                                <dt>Versi</dt><dd>3.0</dd>
+                            </dl>
+                            <div class="danger-zone">
+                                <div>
+                                    <strong>Hapus semua data</strong>
+                                    <p class="muted">Mengosongkan seluruh arsip, disposisi, peminjaman, dan berkas scan di akun ini.</p>
+                                </div>
+                                <button class="btn btn-ghost-danger" id="clearDataBtn"><svg><use href="#i-trash"/></svg>Hapus</button>
+                            </div>
+                        </div>
+                        <div class="card panel">
+                            <h3>Tentang Sistem</h3>
+                            <p class="muted">Arsipku membantu pengelolaan arsip dinamis: pencatatan surat masuk dan keluar dengan nomor agenda otomatis, penyimpanan scan surat, disposisi, dan peminjaman arsip dengan pemantauan keterlambatan. Data disimpan di database PostgreSQL (Supabase) dan dilindungi Row Level Security.</p>
+                            <div class="chips">
+                                <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript (ES Modules)</span><span class="chip">Supabase Auth</span><span class="chip">PostgreSQL + RLS</span><span class="chip">Supabase Storage</span><span class="chip">Vercel</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">© <span id="year"></span> Arsipku · Sistem Informasi Kearsipan Dinamis</footer>
+        </div>
+    </div>
+
+    <!-- Modal: Surat (masuk & keluar) -->
+    <div id="modal-surat" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-surat-title">
+        <div class="modal-content">
+            <button class="close" data-close aria-label="Tutup">&times;</button>
+            <h2 id="modal-surat-title">Tambah Surat</h2>
+            <form id="form-surat" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="suratTanggal" id="suratTanggalLabel">Tanggal</label>
+                        <input type="date" id="suratTanggal" required>
+                        <small class="error-text" data-error-for="suratTanggal"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="suratNo">No. Surat</label>
+                        <input type="text" id="suratNo" maxlength="50" placeholder="cth. 001/ADM/XII/2026" required>
+                        <small class="error-text" data-error-for="suratNo"></small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="suratPihak" id="suratPihakLabel">Asal Surat</label>
+                    <input type="text" id="suratPihak" maxlength="100" required>
+                    <small class="error-text" data-error-for="suratPihak"></small>
+                </div>
+                <div class="form-group">
+                    <label for="suratPerihal">Perihal</label>
+                    <textarea id="suratPerihal" rows="2" maxlength="300" required></textarea>
+                    <small class="error-text" data-error-for="suratPerihal"></small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="suratKode">Kode Klasifikasi <span class="opt">(opsional)</span></label>
+                        <input type="text" id="suratKode" maxlength="20" list="kodeList" placeholder="cth. 005">
+                        <datalist id="kodeList">
+                            <option value="000">Umum</option>
+                            <option value="005">Undangan</option>
+                            <option value="045">Kearsipan</option>
+                            <option value="800">Kepegawaian</option>
+                            <option value="900">Keuangan</option>
+                        </datalist>
+                        <small class="error-text" data-error-for="suratKode"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="suratLokasi">Lokasi Fisik <span class="opt">(opsional)</span></label>
+                        <input type="text" id="suratLokasi" maxlength="60" placeholder="cth. Rak A-2 / Boks 07">
+                        <small class="error-text" data-error-for="suratLokasi"></small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="suratFile">Scan Surat <span class="opt">(opsional · PDF/JPG/PNG/WebP, maks 5 MB)</span></label>
+                    <div id="currentFile" class="current-file hidden">
+                        <svg><use href="#i-clip"/></svg><span id="currentFileName"></span>
+                        <label class="remove-file"><input type="checkbox" id="removeFile"> Hapus berkas</label>
+                    </div>
+                    <input type="file" id="suratFile" accept="application/pdf,image/jpeg,image/png,image/webp">
+                    <small class="error-text" data-error-for="suratFile"></small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Disposisi -->
+    <div id="modal-disposisi" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-disposisi-title">
+        <div class="modal-content modal-lg">
+            <button class="close" data-close aria-label="Tutup">&times;</button>
+            <h2 id="modal-disposisi-title">Disposisi Surat</h2>
+            <div id="dispSuratInfo" class="info-box"></div>
+            <ul id="dispList" class="disp-list"></ul>
+            <form id="form-disposisi" novalidate class="disp-form">
+                <h3>Tambah disposisi</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dispTujuan">Diteruskan kepada</label>
+                        <input type="text" id="dispTujuan" maxlength="100" placeholder="cth. Kabag Umum" required>
+                        <small class="error-text" data-error-for="dispTujuan"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="dispBatas">Batas Waktu <span class="opt">(opsional)</span></label>
+                        <input type="date" id="dispBatas">
+                        <small class="error-text" data-error-for="dispBatas"></small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="dispInstruksi">Instruksi</label>
+                    <textarea id="dispInstruksi" rows="2" maxlength="300" placeholder="cth. Mohon ditindaklanjuti dan dilaporkan" required></textarea>
+                    <small class="error-text" data-error-for="dispInstruksi"></small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Tutup</button>
+                    <button type="submit" class="btn btn-primary"><svg><use href="#i-plus"/></svg>Tambah Disposisi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Peminjaman -->
+    <div id="modal-pinjam" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-pinjam-title">
+        <div class="modal-content">
+            <button class="close" data-close aria-label="Tutup">&times;</button>
+            <h2 id="modal-pinjam-title">Tambah Peminjaman Arsip</h2>
+            <form id="form-pinjam" novalidate>
+                <div class="form-group">
+                    <label for="pinjamSurat">Arsip yang dipinjam</label>
+                    <select id="pinjamSurat" required></select>
+                    <small class="error-text" data-error-for="pinjamSurat"></small>
+                </div>
+                <div class="form-group">
+                    <label for="namaPeminjam">Nama Peminjam</label>
+                    <input type="text" id="namaPeminjam" maxlength="60" required>
+                    <small class="error-text" data-error-for="namaPeminjam"></small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pinjamUnit">Unit / Bagian <span class="opt">(opsional)</span></label>
+                        <input type="text" id="pinjamUnit" maxlength="60">
+                        <small class="error-text" data-error-for="pinjamUnit"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="pinjamKontak">Kontak <span class="opt">(opsional)</span></label>
+                        <input type="text" id="pinjamKontak" maxlength="60" placeholder="No. HP / email">
+                        <small class="error-text" data-error-for="pinjamKontak"></small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tanggalPinjam">Tanggal Pinjam</label>
+                        <input type="date" id="tanggalPinjam" required>
+                        <small class="error-text" data-error-for="tanggalPinjam"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="tanggalKembali">Batas Kembali</label>
+                        <input type="date" id="tanggalKembali" required>
+                        <small class="error-text" data-error-for="tanggalKembali"></small>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Konfirmasi -->
+    <div id="modal-confirm" class="modal modal-top" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+        <div class="modal-content modal-sm">
+            <span class="confirm-icon"><svg><use href="#i-alert"/></svg></span>
+            <p id="confirmText">Yakin?</p>
+            <div class="modal-actions">
+                <button class="btn btn-light" data-close>Batal</button>
+                <button class="btn btn-danger" id="confirmYes">Ya, lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <noscript><p class="noscript">Aplikasi ini membutuhkan JavaScript.</p></noscript>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
