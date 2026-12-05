@@ -188,6 +188,15 @@ tbody tr:hover { background: #fafbff; }
 td:first-child { color: var(--muted); }
 #dashboardTable td:first-child { color: var(--ink); font-weight: 600; }
 .th-actions { text-align: right; }
+th[data-sort] { cursor: pointer; user-select: none; transition: color .15s; }
+th[data-sort]:hover, th.sorted { color: var(--primary); }
+th[data-sort]:focus-visible { outline: 2px solid #a5b4fc; outline-offset: -2px; }
+.sort-ind { margin-left: 6px; font-size: .7rem; opacity: .45; }
+th.sorted .sort-ind { opacity: 1; }
+.empty small { display: inline-block; margin-top: 6px; }
+.danger-zone { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 20px;
+    padding: 14px 16px; border: 1px dashed #fecdd3; border-radius: 12px; background: #fffafb; }
+.danger-zone p { font-size: .83rem; }
 td.actions { white-space: nowrap; text-align: right; }
 td.actions .btn { margin-left: 4px; }
 .empty { text-align: center; color: var(--muted) !important; padding: 40px 16px !important; }

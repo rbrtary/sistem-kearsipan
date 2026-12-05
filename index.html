@@ -27,6 +27,8 @@
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
         <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
         <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
     </svg>
 
@@ -117,6 +119,7 @@
                             <p>Berikut ringkasan arsip Anda hari ini.</p>
                         </div>
                         <div class="welcome-actions">
+                            <button class="btn btn-light" id="demoDataBtn"><svg><use href="#i-sparkle"/></svg>Isi Data Contoh</button>
                             <button class="btn btn-light" id="exportJsonBtn"><svg><use href="#i-download"/></svg>Backup</button>
                             <label class="btn btn-light">
                                 <svg><use href="#i-upload"/></svg>Pulihkan
@@ -171,7 +174,7 @@
                         </div>
                         <div class="table-container">
                             <table>
-                                <thead><tr><th>No</th><th>Tanggal Terima</th><th>No. Surat</th><th>Asal Surat</th><th>Perihal</th><th class="th-actions">Aksi</th></tr></thead>
+                                <thead><tr><th>No</th><th data-table="masuk" data-sort="tanggal">Tanggal Terima</th><th data-table="masuk" data-sort="noSurat">No. Surat</th><th data-table="masuk" data-sort="pihak">Asal Surat</th><th data-table="masuk" data-sort="perihal">Perihal</th><th class="th-actions">Aksi</th></tr></thead>
                                 <tbody id="table-masuk"></tbody>
                             </table>
                         </div>
@@ -191,7 +194,7 @@
                         </div>
                         <div class="table-container">
                             <table>
-                                <thead><tr><th>No</th><th>Tanggal Kirim</th><th>No. Surat</th><th>Tujuan</th><th>Perihal</th><th class="th-actions">Aksi</th></tr></thead>
+                                <thead><tr><th>No</th><th data-table="keluar" data-sort="tanggal">Tanggal Kirim</th><th data-table="keluar" data-sort="noSurat">No. Surat</th><th data-table="keluar" data-sort="pihak">Tujuan</th><th data-table="keluar" data-sort="perihal">Perihal</th><th class="th-actions">Aksi</th></tr></thead>
                                 <tbody id="table-keluar"></tbody>
                             </table>
                         </div>
@@ -217,7 +220,7 @@
                         </div>
                         <div class="table-container">
                             <table>
-                                <thead><tr><th>No</th><th>Nama Peminjam</th><th>Jenis Arsip</th><th>Tanggal Pinjam</th><th>Batas Kembali</th><th>Status</th><th class="th-actions">Aksi</th></tr></thead>
+                                <thead><tr><th>No</th><th data-table="pinjam" data-sort="namaPeminjam">Nama Peminjam</th><th data-table="pinjam" data-sort="jenisArsip">Jenis Arsip</th><th data-table="pinjam" data-sort="tanggalPinjam">Tanggal Pinjam</th><th data-table="pinjam" data-sort="tanggalKembali">Batas Kembali</th><th data-table="pinjam" data-sort="status">Status</th><th class="th-actions">Aksi</th></tr></thead>
                                 <tbody id="table-pinjam"></tbody>
                             </table>
                         </div>
@@ -233,8 +236,15 @@
                                 <dt>Nama Aplikasi</dt><dd>Arsipku · Sistem Informasi Kearsipan Dinamis</dd>
                                 <dt>Nama Mahasiswa</dt><dd id="aboutNama">-</dd>
                                 <dt>NIM</dt><dd id="aboutNIM">-</dd>
-                                <dt>Versi</dt><dd>2.1</dd>
+                                <dt>Versi</dt><dd>2.2</dd>
                             </dl>
+                            <div class="danger-zone">
+                                <div>
+                                    <strong>Hapus semua data</strong>
+                                    <p class="muted">Mengosongkan seluruh arsip yang tersimpan di browser ini.</p>
+                                </div>
+                                <button class="btn btn-ghost-danger" id="clearDataBtn"><svg><use href="#i-trash"/></svg>Hapus</button>
+                            </div>
                         </div>
                         <div class="card panel">
                             <h3>Tentang Sistem</h3>

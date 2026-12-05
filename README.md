@@ -1,20 +1,53 @@
 # Arsipku — Sistem Informasi Kearsipan Dinamis
 
-Aplikasi web untuk mengelola arsip dinamis: **surat masuk**, **surat keluar**, dan **peminjaman arsip**. Dibuat dengan HTML, CSS, dan JavaScript murni (tanpa framework) dan di-deploy ke Vercel.
+Aplikasi web untuk mengelola arsip dinamis: **surat masuk**, **surat keluar**, dan **peminjaman arsip**. Dibangun dengan HTML, CSS, dan JavaScript murni (tanpa framework) dan di-deploy ke Vercel.
 
 🔗 **Demo:** https://arsipku-sistem-kearsipan.vercel.app/
 
+> Coba cepat: login dengan nama bebas + NIM angka (6–15 digit), lalu klik **Isi Data Contoh** di dashboard.
+
+![Dashboard](docs/dashboard.png)
+
+| Login | Peminjaman Arsip |
+|---|---|
+| ![Login](docs/login.png) | ![Peminjaman](docs/peminjaman.png) |
+
 ## Fitur
 
-- Login sesi (nama + NIM) dengan validasi format NIM
-- Dashboard: jumlah surat masuk/keluar, arsip dipinjam, dan yang terlambat dikembalikan
-- CRUD surat masuk & surat keluar (tambah, edit, hapus) dengan cek nomor surat ganda
-- Peminjaman arsip: status otomatis **Dipinjam / Terlambat / Dikembalikan**, lengkap dengan tanggal pengembalian
-- Pencarian dan filter status di setiap tabel
-- Export tabel ke CSV, backup & restore seluruh data ke/dari JSON
-- Data tersimpan di `localStorage` (tidak hilang saat halaman di-refresh)
-- Routing berbasis hash (`#/surat-masuk`, dst.)
-- Tampilan modern: sidebar navigasi, dashboard berikon, halaman login dua kolom, responsif untuk HP
+- **Dashboard**: jumlah surat masuk/keluar, arsip dipinjam, dan yang terlambat dikembalikan
+- **Surat masuk & keluar**: tambah, edit, hapus, cek nomor surat ganda
+- **Peminjaman arsip**: status otomatis *Dipinjam / Terlambat / Dikembalikan* + jumlah hari keterlambatan
+- **Pencarian, filter status, dan sorting per kolom** (klik judul kolom)
+- **Export CSV**, **backup & restore** seluruh data (JSON)
+- **Isi Data Contoh** untuk mencoba aplikasi tanpa input manual
+- Data tersimpan di `localStorage`; routing berbasis hash (`#/surat-masuk`, dst.)
+- Antarmuka responsif: sidebar, dashboard berikon, sidebar geser di HP
+
+## Keamanan & Kualitas
+
+- Semua input pengguna di-escape sebelum dirender (mencegah XSS)
+- Export CSV aman dari *formula injection* (sel yang diawali `= + - @` diberi prefix `'`)
+- Data dari localStorage dan file backup divalidasi per record; data rusak dilewati, bukan membuat aplikasi error
+- Modal dengan *focus trap*, tombol Esc, dan header tabel yang bisa dioperasikan dengan keyboard
+- Tanggal diproses sebagai tanggal lokal (tidak bergeser karena UTC vs WIB)
+
+## Keputusan Teknis
+
+| Keputusan | Alasan |
+|---|---|
+| JavaScript murni, tanpa framework | Fokus pada dasar DOM, event delegation, dan state management |
+| `localStorage` | Versi ini sengaja tanpa backend agar bisa di-deploy sebagai situs statis gratis |
+| Hash routing | Bekerja di hosting statis tanpa konfigurasi rewrite |
+
+**Keterbatasan:** login hanya identitas sesi di browser (bukan autentikasi), dan data tersimpan per browser. Ini akan diselesaikan di v3.
+
+## Roadmap
+
+- [x] v2.0 — perbaikan bug, CRUD lengkap, validasi, export/backup
+- [x] v2.1 — desain ulang antarmuka
+- [x] v2.2 — sorting kolom, data contoh, perbaikan keamanan CSV, validasi restore, focus trap
+- [ ] v3.0 — backend Supabase: autentikasi, database PostgreSQL, upload scan surat, disposisi
+- [ ] v3.1 — retensi arsip, laporan PDF, grafik
 
 ## Struktur Proyek
 
@@ -23,31 +56,14 @@ sistem-kearsipan/
 ├── index.html      # Struktur halaman
 ├── css/style.css   # Tampilan
 ├── js/app.js       # Logika aplikasi
+├── docs/           # Screenshot untuk README
 └── README.md
 ```
 
 ## Menjalankan Secara Lokal
 
-Cukup buka `index.html` di browser, atau pakai ekstensi **Live Server** di VS Code.
-
-## Catatan Keamanan
-
-Login di aplikasi ini hanya menyimpan identitas sesi di browser, **bukan** autentikasi sungguhan. Data tersimpan per browser, jadi tiap perangkat punya datanya sendiri. Untuk produksi, langkah lanjutnya adalah menambahkan backend + database (misalnya Laravel + MySQL, atau Supabase).
-
-## Riwayat Perubahan
-
-**v2.1:** desain ulang antarmuka (sidebar, dashboard, login baru) dan penggantian nama menjadi Arsipku.
-
-**v1 → v2:**
-
-- Memperbaiki fungsi `formatDate` dan `logout` yang hilang/terpotong
-- Menutup celah XSS (input pengguna kini di-escape sebelum ditampilkan)
-- Memperbaiki tanggal yang bisa bergeser satu hari karena zona waktu (UTC vs WIB)
-- Validasi: tanggal kembali tidak boleh sebelum tanggal pinjam, tanggal surat tidak boleh di masa depan
-- Menambah fitur edit, pencarian, dashboard, status terlambat, export CSV, backup/restore
-- Memisahkan HTML, CSS, dan JS ke file masing-masing
+Buka `index.html` di browser, atau gunakan ekstensi **Live Server** di VS Code.
 
 ## Pembuat
 
-- Nama: _isi nama Anda_
-- GitHub: _isi username GitHub Anda_
+**Robert Aryawan Hartono** · GitHub [@rbrtary](https://github.com/rbrtary)

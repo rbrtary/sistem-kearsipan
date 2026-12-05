@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
-   Arsipku — Sistem Informasi Kearsipan Dinamis v2.1
+   Arsipku — Sistem Informasi Kearsipan Dinamis v2.2
    Vanilla JS, data disimpan di localStorage.
    ========================================================= */
 
@@ -32,9 +32,54 @@ const storage = {
     }
 };
 
+// ---------- Validasi data (dipakai saat memuat localStorage & restore backup) ----------
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isStr = (v, max = 300) => typeof v === 'string' && v.trim() !== '' && v.length <= max;
+const isDate = (v) => typeof v === 'string' && ISO_DATE.test(v);
+const isId = (v) => typeof v === 'string' && /^[\w-]{4,64}$/.test(v);
+
+function cleanSurat(r) {
+    if (!r || !isDate(r.tanggal) || !isStr(r.noSurat, 50) || !isStr(r.pihak, 100) || !isStr(r.perihal)) return null;
+    return { id: isId(r.id) ? r.id : uid(), tanggal: r.tanggal, noSurat: r.noSurat.trim(), pihak: r.pihak.trim(),
+        perihal: r.perihal.trim(), createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString() };
+}
+
+function cleanPinjam(r) {
+    if (!r || !isStr(r.namaPeminjam, 60) || !isStr(r.jenisArsip, 60) || !isDate(r.tanggalPinjam) || !isDate(r.tanggalKembali)) return null;
+    return { id: isId(r.id) ? r.id : uid(), namaPeminjam: r.namaPeminjam.trim(), jenisArsip: r.jenisArsip.trim(),
+        tanggalPinjam: r.tanggalPinjam, tanggalKembali: r.tanggalKembali,
+        tanggalDikembalikan: isDate(r.tanggalDikembalikan) ? r.tanggalDikembalikan : null,
+        createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString() };
+}
+
+// Mengembalikan { data, skipped } — record yang rusak dibuang, bukan membuat aplikasi error
+function sanitizeData(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    let skipped = 0;
+    const pick = (list, fn) => (Array.isArray(list) ? list : []).map((r) => {
+        const c = fn(r);
+        if (!c) skipped++;
+        return c;
+    }).filter(Boolean);
+    return {
+        data: { masuk: pick(src.masuk, cleanSurat), keluar: pick(src.keluar, cleanSurat), pinjam: pick(src.pinjam, cleanPinjam) },
+        skipped
+    };
+}
+
+function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
 const state = {
     user: storage.get(SESSION_KEY, null),
-    data: Object.assign({ masuk: [], keluar: [], pinjam: [] }, storage.get(STORAGE_KEY, {})),
+    data: sanitizeData(storage.get(STORAGE_KEY, {})).data,
+    sort: {
+        masuk: { key: 'tanggal', dir: 'desc' },
+        keluar: { key: 'tanggal', dir: 'desc' },
+        pinjam: { key: 'tanggalPinjam', dir: 'desc' }
+    },
     editing: { masuk: null, keluar: null, pinjam: null },
     search: { masuk: '', keluar: '', pinjam: '' },
     filterStatus: ''
@@ -47,11 +92,6 @@ function saveData() {
 // ---------- Utilitas ----------
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-
-function uid() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-}
 
 // Cegah XSS: semua teks dari pengguna di-escape sebelum masuk innerHTML
 function escapeHTML(value) {
@@ -117,9 +157,29 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+    const open = $('.modal.open');
+    if (!open) return;
     if (e.key === 'Escape') {
-        const open = $('.modal.open');
-        if (open) closeModal(open);
+        closeModal(open);
+        return;
+    }
+    // Focus trap: Tab tidak boleh keluar dari modal yang sedang terbuka
+    if (e.key === 'Tab') {
+        const focusable = $$('button, input, select, textarea, [href]', open)
+            .filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        } else if (!open.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+        }
     }
 });
 
@@ -335,12 +395,50 @@ Object.keys(SURAT).forEach((type) => {
     });
 });
 
+// ---------- Sorting per kolom ----------
+function compareBy(key, dir, getter = (item, k) => item[k]) {
+    const mult = dir === 'asc' ? 1 : -1;
+    return (a, b) => {
+        const va = String(getter(a, key) ?? '');
+        const vb = String(getter(b, key) ?? '');
+        return va.localeCompare(vb, 'id', { numeric: true, sensitivity: 'base' }) * mult;
+    };
+}
+
+function updateSortHeaders() {
+    $$('th[data-sort]').forEach((th) => {
+        const s = state.sort[th.dataset.table];
+        const active = s.key === th.dataset.sort;
+        th.classList.toggle('sorted', active);
+        th.setAttribute('aria-sort', active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+        th.querySelector('.sort-ind').textContent = active ? (s.dir === 'asc' ? '▲' : '▼') : '↕';
+    });
+}
+
+$$('th[data-sort]').forEach((th) => {
+    th.tabIndex = 0;
+    th.insertAdjacentHTML('beforeend', '<span class="sort-ind" aria-hidden="true">↕</span>');
+    const toggle = () => {
+        const s = state.sort[th.dataset.table];
+        if (s.key === th.dataset.sort) s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+        else Object.assign(s, { key: th.dataset.sort, dir: 'asc' });
+        renderAll();
+    };
+    th.addEventListener('click', toggle);
+    th.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+        }
+    });
+});
+
 function renderSurat(type) {
     const tbody = $('#table-' + type);
     const q = state.search[type].toLowerCase();
     const rows = state.data[type]
         .filter((s) => !q || [s.noSurat, s.pihak, s.perihal].some((v) => v.toLowerCase().includes(q)))
-        .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        .sort(compareBy(state.sort[type].key, state.sort[type].dir));
 
     if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="empty">${q ? 'Tidak ada data yang cocok.' : 'Belum ada data.'}</td></tr>`;
@@ -430,7 +528,8 @@ function renderPinjam() {
     const rows = state.data.pinjam
         .filter((p) => !q || [p.namaPeminjam, p.jenisArsip].some((v) => v.toLowerCase().includes(q)))
         .filter((p) => !state.filterStatus || statusOf(p) === state.filterStatus)
-        .sort((a, b) => b.tanggalPinjam.localeCompare(a.tanggalPinjam));
+        .sort(compareBy(state.sort.pinjam.key, state.sort.pinjam.dir,
+            (item, k) => (k === 'status' ? statusOf(item) : item[k])));
 
     if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="empty">${q || state.filterStatus ? 'Tidak ada data yang cocok.' : 'Belum ada data.'}</td></tr>`;
@@ -471,10 +570,13 @@ function renderDashboard() {
                 <td>${formatDate(p.tanggalKembali)}</td>
                 <td>${statusBadge(p)}</td>
             </tr>`).join('')
-        : '<tr><td colspan="4" class="empty">Tidak ada arsip yang sedang dipinjam.</td></tr>';
+        : `<tr><td colspan="4" class="empty">Tidak ada arsip yang sedang dipinjam.${
+            state.data.masuk.length + state.data.keluar.length + state.data.pinjam.length === 0
+                ? '<br><small>Belum ada data? Klik <strong>Isi Data Contoh</strong> di atas untuk mencoba.</small>' : ''}</td></tr>`;
 }
 
 function renderAll() {
+    updateSortHeaders();
     renderDashboard();
     renderSurat('masuk');
     renderSurat('keluar');
@@ -535,7 +637,12 @@ $('#filterStatus').addEventListener('change', (e) => {
 
 // ---------- Export CSV ----------
 function toCSV(headers, rows) {
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v) => {
+        let text = String(v ?? '');
+        // Cegah CSV/formula injection: Excel menjalankan sel yang diawali = + - @ sebagai rumus
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return `"${text.replace(/"/g, '""')}"`;
+    };
     return [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\r\n');
 }
 
@@ -576,6 +683,60 @@ $$('[data-export]').forEach((btn) => {
     });
 });
 
+// ---------- Data contoh (untuk demo portofolio) ----------
+function shiftDate(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function buildDemoData() {
+    const now = new Date().toISOString();
+    const surat = (tanggal, noSurat, pihak, perihal) => ({ id: uid(), tanggal, noSurat, pihak, perihal, createdAt: now });
+    const pinjam = (namaPeminjam, jenisArsip, p, k, kembali = null) => ({
+        id: uid(), namaPeminjam, jenisArsip, tanggalPinjam: shiftDate(p), tanggalKembali: shiftDate(k),
+        tanggalDikembalikan: kembali === null ? null : shiftDate(kembali), createdAt: now
+    });
+    return {
+        masuk: [
+            surat(shiftDate(-1), '012/DIK/XII/2026', 'Dinas Pendidikan Provinsi', 'Undangan rapat koordinasi akhir tahun'),
+            surat(shiftDate(-4), '087/KEU/XII/2026', 'Bagian Keuangan', 'Permintaan laporan realisasi anggaran'),
+            surat(shiftDate(-9), '233/HRD/XI/2026', 'Bagian Kepegawaian', 'Pemberitahuan jadwal cuti bersama'),
+            surat(shiftDate(-15), '045/PT-ABC/XI/2026', 'PT Abadi Bersama Cemerlang', 'Penawaran kerja sama magang'),
+            surat(shiftDate(-22), '019/LPPM/XI/2026', 'LPPM', 'Pengumuman hibah penelitian internal')
+        ],
+        keluar: [
+            surat(shiftDate(-2), '101/ARS/XII/2026', 'Seluruh Kepala Unit', 'Edaran pemindahan arsip inaktif'),
+            surat(shiftDate(-6), '098/ARS/XII/2026', 'Dinas Pendidikan Provinsi', 'Konfirmasi kehadiran rapat koordinasi'),
+            surat(shiftDate(-13), '090/ARS/XI/2026', 'PT Abadi Bersama Cemerlang', 'Balasan penawaran kerja sama magang')
+        ],
+        pinjam: [
+            pinjam('Budi Santoso', 'Dokumen Akademik', -20, -6),
+            pinjam('Sari Dewi', 'Surat Masuk', -3, 7),
+            pinjam('Andi Pratama', 'Dokumen Administrasi', -10, -2, -3),
+            pinjam('Maria Lestari', 'Surat Keluar', -1, 12)
+        ]
+    };
+}
+
+$('#demoDataBtn').addEventListener('click', async () => {
+    const hasData = state.data.masuk.length + state.data.keluar.length + state.data.pinjam.length > 0;
+    if (hasData && !(await confirmAction('Isi data contoh? Data yang ada sekarang akan diganti. Backup dulu jika perlu.'))) return;
+    state.data = buildDemoData();
+    saveData();
+    renderAll();
+    showToast('Data contoh berhasil dimuat.');
+});
+
+$('#clearDataBtn').addEventListener('click', async () => {
+    if (!(await confirmAction('Hapus SEMUA data arsip di browser ini? Tindakan ini tidak bisa dibatalkan.'))) return;
+    state.data = { masuk: [], keluar: [], pinjam: [] };
+    saveData();
+    renderAll();
+    showToast('Semua data dihapus.');
+});
+
 // ---------- Backup & restore JSON ----------
 $('#exportJsonBtn').addEventListener('click', () => {
     download(`backup-kearsipan-${todayISO()}.json`, JSON.stringify(state.data, null, 2), 'application/json');
@@ -587,14 +748,18 @@ $('#importJsonInput').addEventListener('change', async (e) => {
     e.target.value = '';
     if (!file) return;
     try {
+        if (file.size > 5 * 1024 * 1024) throw new Error('size');
         const parsed = JSON.parse(await file.text());
-        const valid = ['masuk', 'keluar', 'pinjam'].every((k) => Array.isArray(parsed[k]));
-        if (!valid) throw new Error('format');
-        if (!(await confirmAction('Pulihkan backup? Data yang ada sekarang akan diganti.'))) return;
-        state.data = { masuk: parsed.masuk, keluar: parsed.keluar, pinjam: parsed.pinjam };
+        const hasArrays = ['masuk', 'keluar', 'pinjam'].every((k) => Array.isArray(parsed[k]));
+        if (!hasArrays) throw new Error('format');
+        const { data, skipped } = sanitizeData(parsed);
+        const total = data.masuk.length + data.keluar.length + data.pinjam.length;
+        const note = skipped ? ` ${skipped} data rusak akan dilewati.` : '';
+        if (!(await confirmAction(`Pulihkan ${total} data dari backup? Data yang ada sekarang akan diganti.${note}`))) return;
+        state.data = data;
         saveData();
         renderAll();
-        showToast('Backup berhasil dipulihkan.');
+        showToast(`Backup dipulihkan (${total} data).`);
     } catch (err) {
         showToast('File backup tidak valid.', 'error');
     }
