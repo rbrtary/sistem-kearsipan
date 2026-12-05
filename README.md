@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mengelola arsip dinamis: **surat masuk**, **surat keluar**, dan **peminjaman arsip**. Dibuat dengan HTML, CSS, dan JavaScript murni (tanpa framework) dan di-deploy ke Vercel.
 
-🔗 **Demo:** https://NAMA-PROYEK.vercel.app <!-- ganti setelah deploy -->
+🔗 **Demo:** https://arsipku-sistem-kearsipan.vercel.app/
 
 ## Fitur
 
