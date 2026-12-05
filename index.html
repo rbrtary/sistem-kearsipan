@@ -3,163 +3,252 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sistem Informasi Kearsipan Dinamis: pengelolaan surat masuk, surat keluar, dan peminjaman arsip.">
-    <title>Sistem Informasi Kearsipan Dinamis</title>
+    <meta name="description" content="Arsipku — Sistem Informasi Kearsipan Dinamis: kelola surat masuk, surat keluar, dan peminjaman arsip.">
+    <title>Arsipku · Sistem Informasi Kearsipan Dinamis</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header class="header card">
-            <h1>Sistem Informasi Kearsipan Dinamis</h1>
-            <p>Universitas Terbuka</p>
-        </header>
+    <!-- SVG icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16v10h-5l-1.5 2.5h-3L9 14H4z"/><path d="M4 14v6h16v-6"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7.5z"/><path d="m10 13.5 4-4"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+        <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+    </svg>
 
-        <!-- Login Page -->
-        <section id="loginPage" class="login-container card" aria-labelledby="loginTitle">
-            <h2 id="loginTitle" class="text-center">Login</h2>
-            <form id="loginForm" novalidate>
-                <div class="form-group">
-                    <label for="loginName">Nama Mahasiswa</label>
-                    <input type="text" id="loginName" autocomplete="name" maxlength="60" required>
-                    <small class="error-text" data-error-for="loginName"></small>
-                </div>
-                <div class="form-group">
-                    <label for="loginNIM">NIM</label>
-                    <input type="text" id="loginNIM" inputmode="numeric" maxlength="15" required>
-                    <small class="error-text" data-error-for="loginNIM"></small>
-                </div>
-                <button type="submit" class="btn btn-block">Login</button>
-            </form>
-            <p class="hint">Catatan: login ini hanya identitas sesi di browser, bukan autentikasi server.</p>
-        </section>
-
-        <!-- Main App (Hidden until login) -->
-        <div id="app" class="hidden">
-            <div class="user-info card">
-                <span>Selamat datang, <strong id="userName"></strong> (NIM: <span id="userNIM"></span>)</span>
-                <button class="btn btn-danger btn-sm" id="logoutBtn">Logout</button>
+    <!-- ================= LOGIN ================= -->
+    <section id="loginPage" class="login">
+        <div class="login-hero">
+            <div class="brand brand-light">
+                <span class="brand-logo"><svg><use href="#i-archive"/></svg></span>
+                <span>Arsipku</span>
             </div>
-
-            <nav class="navigation card" aria-label="Menu utama">
-                <div class="nav-buttons">
-                    <a class="nav-link" href="#/home" data-page="home">Beranda</a>
-                    <a class="nav-link" href="#/surat-masuk" data-page="surat-masuk">Surat Masuk</a>
-                    <a class="nav-link" href="#/surat-keluar" data-page="surat-keluar">Surat Keluar</a>
-                    <a class="nav-link" href="#/peminjaman" data-page="peminjaman">Peminjaman Arsip</a>
-                    <a class="nav-link" href="#/tentang" data-page="tentang">Tentang Sistem</a>
-                </div>
-            </nav>
-
-            <!-- Home / Dashboard -->
-            <main>
-            <section id="page-home" class="main-content card page hidden">
-                <h2>Dashboard</h2>
-                <div class="stats">
-                    <div class="stat"><span class="stat-num" id="statMasuk">0</span><span class="stat-label">Surat Masuk</span></div>
-                    <div class="stat"><span class="stat-num" id="statKeluar">0</span><span class="stat-label">Surat Keluar</span></div>
-                    <div class="stat"><span class="stat-num" id="statDipinjam">0</span><span class="stat-label">Arsip Dipinjam</span></div>
-                    <div class="stat stat-warn"><span class="stat-num" id="statTerlambat">0</span><span class="stat-label">Terlambat Kembali</span></div>
-                </div>
-                <h3>Peminjaman yang perlu ditindaklanjuti</h3>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr><th>Nama Peminjam</th><th>Jenis Arsip</th><th>Batas Kembali</th><th>Status</th></tr>
-                        </thead>
-                        <tbody id="dashboardTable"></tbody>
-                    </table>
-                </div>
-                <div class="toolbar">
-                    <button class="btn btn-secondary" id="exportJsonBtn">Backup Data (JSON)</button>
-                    <label class="btn btn-secondary file-label">
-                        Pulihkan Backup
-                        <input type="file" id="importJsonInput" accept="application/json" hidden>
-                    </label>
-                </div>
-            </section>
-
-            <!-- Surat Masuk -->
-            <section id="page-surat-masuk" class="main-content card page hidden">
-                <h2>Pengelolaan Surat Masuk</h2>
-                <div class="toolbar">
-                    <button class="btn btn-success" data-open="masuk">+ Tambah Surat Masuk</button>
-                    <input type="search" class="search" data-search="masuk" placeholder="Cari no. surat, asal, perihal…" aria-label="Cari surat masuk">
-                    <button class="btn btn-secondary" data-export="masuk">Export CSV</button>
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr><th>No</th><th>Tanggal Terima</th><th>No. Surat</th><th>Asal Surat</th><th>Perihal</th><th>Aksi</th></tr>
-                        </thead>
-                        <tbody id="table-masuk"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Surat Keluar -->
-            <section id="page-surat-keluar" class="main-content card page hidden">
-                <h2>Pengelolaan Surat Keluar</h2>
-                <div class="toolbar">
-                    <button class="btn btn-success" data-open="keluar">+ Tambah Surat Keluar</button>
-                    <input type="search" class="search" data-search="keluar" placeholder="Cari no. surat, tujuan, perihal…" aria-label="Cari surat keluar">
-                    <button class="btn btn-secondary" data-export="keluar">Export CSV</button>
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr><th>No</th><th>Tanggal Kirim</th><th>No. Surat</th><th>Tujuan</th><th>Perihal</th><th>Aksi</th></tr>
-                        </thead>
-                        <tbody id="table-keluar"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Peminjaman -->
-            <section id="page-peminjaman" class="main-content card page hidden">
-                <h2>Peminjaman Arsip</h2>
-                <div class="toolbar">
-                    <button class="btn btn-success" data-open="pinjam">+ Tambah Peminjaman</button>
-                    <input type="search" class="search" data-search="pinjam" placeholder="Cari nama peminjam / jenis arsip…" aria-label="Cari peminjaman">
-                    <select id="filterStatus" class="search" aria-label="Filter status">
-                        <option value="">Semua status</option>
-                        <option value="Dipinjam">Dipinjam</option>
-                        <option value="Terlambat">Terlambat</option>
-                        <option value="Dikembalikan">Dikembalikan</option>
-                    </select>
-                    <button class="btn btn-secondary" data-export="pinjam">Export CSV</button>
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr><th>No</th><th>Nama Peminjam</th><th>Jenis Arsip</th><th>Tanggal Pinjam</th><th>Batas Kembali</th><th>Status</th><th>Aksi</th></tr>
-                        </thead>
-                        <tbody id="table-pinjam"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Tentang -->
-            <section id="page-tentang" class="main-content card page hidden">
-                <h2>Tentang Sistem Informasi</h2>
-                <div class="about-box">
-                    <h3>Data Aplikasi</h3>
-                    <table class="about-table">
-                        <tr><td><strong>Nama Aplikasi</strong></td><td>Sistem Informasi Kearsipan Dinamis</td></tr>
-                        <tr><td><strong>Nama Mahasiswa</strong></td><td id="aboutNama">-</td></tr>
-                        <tr><td><strong>NIM</strong></td><td id="aboutNIM">-</td></tr>
-                        <tr><td><strong>Program Studi</strong></td><td>Sistem Informasi</td></tr>
-                        <tr><td><strong>Versi</strong></td><td>2.0</td></tr>
-                        <tr><td><strong>Teknologi</strong></td><td>HTML, CSS, JavaScript (tanpa framework), localStorage, Vercel</td></tr>
-                    </table>
-                </div>
-                <p>Sistem ini membantu pengelolaan arsip dinamis (surat masuk, surat keluar, dan peminjaman arsip) di lingkungan Universitas Terbuka. Data tersimpan di browser (localStorage) sehingga tidak hilang saat halaman dimuat ulang.</p>
-            </section>
-            </main>
+            <div class="hero-copy">
+                <h1>Kelola arsip dinamis<br>tanpa tumpukan kertas.</h1>
+                <p>Catat surat masuk, surat keluar, dan peminjaman arsip di satu tempat, lengkap dengan pengingat keterlambatan.</p>
+                <ul class="hero-list">
+                    <li><svg><use href="#i-check"/></svg>Dashboard ringkas &amp; status otomatis</li>
+                    <li><svg><use href="#i-check"/></svg>Pencarian, filter, dan export CSV</li>
+                    <li><svg><use href="#i-check"/></svg>Backup &amp; restore data kapan saja</li>
+                </ul>
+            </div>
+            <div class="hero-blob blob-1"></div>
+            <div class="hero-blob blob-2"></div>
         </div>
 
-        <footer class="footer">© <span id="year"></span> Sistem Informasi Kearsipan Dinamis</footer>
+        <div class="login-panel">
+            <div class="login-card">
+                <h2 id="loginTitle">Selamat datang 👋</h2>
+                <p class="muted">Masuk dengan nama dan NIM untuk mulai mengelola arsip.</p>
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label for="loginName">Nama Mahasiswa</label>
+                        <input type="text" id="loginName" autocomplete="name" maxlength="60" placeholder="cth. Robert Aryawan" required>
+                        <small class="error-text" data-error-for="loginName"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginNIM">NIM</label>
+                        <input type="text" id="loginNIM" inputmode="numeric" maxlength="15" placeholder="Angka saja, 6–15 digit" required>
+                        <small class="error-text" data-error-for="loginNIM"></small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+                </form>
+                <p class="hint"><svg><use href="#i-info"/></svg>Login ini hanya identitas sesi di browser, bukan autentikasi server.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= APP ================= -->
+    <div id="app" class="app hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <span class="brand-logo"><svg><use href="#i-archive"/></svg></span>
+                <span>Arsipku</span>
+            </div>
+            <nav aria-label="Menu utama">
+                <p class="nav-section">Menu</p>
+                <a class="nav-link" href="#/home" data-page="home"><svg><use href="#i-home"/></svg>Dashboard</a>
+                <a class="nav-link" href="#/surat-masuk" data-page="surat-masuk"><svg><use href="#i-inbox"/></svg>Surat Masuk</a>
+                <a class="nav-link" href="#/surat-keluar" data-page="surat-keluar"><svg><use href="#i-send"/></svg>Surat Keluar</a>
+                <a class="nav-link" href="#/peminjaman" data-page="peminjaman"><svg><use href="#i-book"/></svg>Peminjaman Arsip</a>
+                <p class="nav-section">Lainnya</p>
+                <a class="nav-link" href="#/tentang" data-page="tentang"><svg><use href="#i-info"/></svg>Tentang Sistem</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar" id="userAvatar">?</span>
+                <div class="user-meta">
+                    <strong id="userName"></strong>
+                    <span>NIM <span id="userNIM"></span></span>
+                </div>
+                <button class="icon-btn" id="logoutBtn" title="Logout" aria-label="Logout"><svg><use href="#i-logout"/></svg></button>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu"><svg><use href="#i-menu"/></svg></button>
+                <div>
+                    <p class="eyebrow" id="todayLabel"></p>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- Dashboard -->
+                <section id="page-home" class="page hidden">
+                    <div class="welcome card">
+                        <div>
+                            <h2>Halo, <span id="welcomeName"></span>!</h2>
+                            <p>Berikut ringkasan arsip Anda hari ini.</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <button class="btn btn-light" id="exportJsonBtn"><svg><use href="#i-download"/></svg>Backup</button>
+                            <label class="btn btn-light">
+                                <svg><use href="#i-upload"/></svg>Pulihkan
+                                <input type="file" id="importJsonInput" accept="application/json" hidden>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <a class="stat card" href="#/surat-masuk">
+                            <span class="stat-icon c-indigo"><svg><use href="#i-inbox"/></svg></span>
+                            <div><span class="stat-num" id="statMasuk">0</span><span class="stat-label">Surat Masuk</span></div>
+                        </a>
+                        <a class="stat card" href="#/surat-keluar">
+                            <span class="stat-icon c-sky"><svg><use href="#i-send"/></svg></span>
+                            <div><span class="stat-num" id="statKeluar">0</span><span class="stat-label">Surat Keluar</span></div>
+                        </a>
+                        <a class="stat card" href="#/peminjaman">
+                            <span class="stat-icon c-amber"><svg><use href="#i-book"/></svg></span>
+                            <div><span class="stat-num" id="statDipinjam">0</span><span class="stat-label">Arsip Dipinjam</span></div>
+                        </a>
+                        <a class="stat card" href="#/peminjaman">
+                            <span class="stat-icon c-rose"><svg><use href="#i-alert"/></svg></span>
+                            <div><span class="stat-num" id="statTerlambat">0</span><span class="stat-label">Terlambat Kembali</span></div>
+                        </a>
+                    </div>
+
+                    <div class="card panel">
+                        <div class="panel-head">
+                            <h3>Peminjaman yang perlu ditindaklanjuti</h3>
+                            <a href="#/peminjaman" class="link">Lihat semua →</a>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Nama Peminjam</th><th>Jenis Arsip</th><th>Batas Kembali</th><th>Status</th></tr></thead>
+                                <tbody id="dashboardTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Surat Masuk -->
+                <section id="page-surat-masuk" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="masuk" placeholder="Cari no. surat, asal, perihal…" aria-label="Cari surat masuk">
+                            </div>
+                            <button class="btn btn-light" data-export="masuk"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="masuk"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>No</th><th>Tanggal Terima</th><th>No. Surat</th><th>Asal Surat</th><th>Perihal</th><th class="th-actions">Aksi</th></tr></thead>
+                                <tbody id="table-masuk"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Surat Keluar -->
+                <section id="page-surat-keluar" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="keluar" placeholder="Cari no. surat, tujuan, perihal…" aria-label="Cari surat keluar">
+                            </div>
+                            <button class="btn btn-light" data-export="keluar"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="keluar"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>No</th><th>Tanggal Kirim</th><th>No. Surat</th><th>Tujuan</th><th>Perihal</th><th class="th-actions">Aksi</th></tr></thead>
+                                <tbody id="table-keluar"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Peminjaman -->
+                <section id="page-peminjaman" class="page hidden">
+                    <div class="card panel">
+                        <div class="toolbar">
+                            <div class="search-wrap">
+                                <svg><use href="#i-search"/></svg>
+                                <input type="search" class="search" data-search="pinjam" placeholder="Cari nama peminjam / jenis arsip…" aria-label="Cari peminjaman">
+                            </div>
+                            <select id="filterStatus" class="select" aria-label="Filter status">
+                                <option value="">Semua status</option>
+                                <option value="Dipinjam">Dipinjam</option>
+                                <option value="Terlambat">Terlambat</option>
+                                <option value="Dikembalikan">Dikembalikan</option>
+                            </select>
+                            <button class="btn btn-light" data-export="pinjam"><svg><use href="#i-download"/></svg>CSV</button>
+                            <button class="btn btn-primary" data-open="pinjam"><svg><use href="#i-plus"/></svg>Tambah</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>No</th><th>Nama Peminjam</th><th>Jenis Arsip</th><th>Tanggal Pinjam</th><th>Batas Kembali</th><th>Status</th><th class="th-actions">Aksi</th></tr></thead>
+                                <tbody id="table-pinjam"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tentang -->
+                <section id="page-tentang" class="page hidden">
+                    <div class="about-grid">
+                        <div class="card panel">
+                            <h3>Data Aplikasi</h3>
+                            <dl class="about-list">
+                                <dt>Nama Aplikasi</dt><dd>Arsipku · Sistem Informasi Kearsipan Dinamis</dd>
+                                <dt>Nama Mahasiswa</dt><dd id="aboutNama">-</dd>
+                                <dt>NIM</dt><dd id="aboutNIM">-</dd>
+                                <dt>Versi</dt><dd>2.1</dd>
+                            </dl>
+                        </div>
+                        <div class="card panel">
+                            <h3>Tentang Sistem</h3>
+                            <p class="muted">Arsipku membantu pengelolaan arsip dinamis (surat masuk, surat keluar, dan peminjaman arsip) secara cepat dan rapi. Data tersimpan di browser (localStorage) sehingga tidak hilang saat halaman dimuat ulang.</p>
+                            <div class="chips">
+                                <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">localStorage</span><span class="chip">Vercel</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">© <span id="year"></span> Arsipku · Sistem Informasi Kearsipan Dinamis</footer>
+        </div>
     </div>
 
     <!-- Modal: Surat Masuk -->
@@ -168,28 +257,32 @@
             <button class="close" data-close aria-label="Tutup">&times;</button>
             <h2 id="modal-masuk-title">Tambah Surat Masuk</h2>
             <form id="form-masuk" novalidate>
-                <div class="form-group">
-                    <label for="tanggalTerima">Tanggal Terima</label>
-                    <input type="date" id="tanggalTerima" name="tanggal" required>
-                    <small class="error-text" data-error-for="tanggalTerima"></small>
-                </div>
-                <div class="form-group">
-                    <label for="noSuratMasuk">No. Surat</label>
-                    <input type="text" id="noSuratMasuk" name="noSurat" maxlength="50" required>
-                    <small class="error-text" data-error-for="noSuratMasuk"></small>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tanggalTerima">Tanggal Terima</label>
+                        <input type="date" id="tanggalTerima" required>
+                        <small class="error-text" data-error-for="tanggalTerima"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="noSuratMasuk">No. Surat</label>
+                        <input type="text" id="noSuratMasuk" maxlength="50" placeholder="cth. 001/ADM/XII/2026" required>
+                        <small class="error-text" data-error-for="noSuratMasuk"></small>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="asalSurat">Asal Surat</label>
-                    <input type="text" id="asalSurat" name="pihak" maxlength="100" required>
+                    <input type="text" id="asalSurat" maxlength="100" required>
                     <small class="error-text" data-error-for="asalSurat"></small>
                 </div>
                 <div class="form-group">
                     <label for="perihalMasuk">Perihal</label>
-                    <textarea id="perihalMasuk" name="perihal" rows="3" maxlength="300" required></textarea>
+                    <textarea id="perihalMasuk" rows="3" maxlength="300" required></textarea>
                     <small class="error-text" data-error-for="perihalMasuk"></small>
                 </div>
-                <button type="submit" class="btn btn-success">Simpan</button>
-                <button type="button" class="btn btn-muted" data-close>Batal</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
             </form>
         </div>
     </div>
@@ -200,28 +293,32 @@
             <button class="close" data-close aria-label="Tutup">&times;</button>
             <h2 id="modal-keluar-title">Tambah Surat Keluar</h2>
             <form id="form-keluar" novalidate>
-                <div class="form-group">
-                    <label for="tanggalKirim">Tanggal Kirim</label>
-                    <input type="date" id="tanggalKirim" name="tanggal" required>
-                    <small class="error-text" data-error-for="tanggalKirim"></small>
-                </div>
-                <div class="form-group">
-                    <label for="noSuratKeluar">No. Surat</label>
-                    <input type="text" id="noSuratKeluar" name="noSurat" maxlength="50" required>
-                    <small class="error-text" data-error-for="noSuratKeluar"></small>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tanggalKirim">Tanggal Kirim</label>
+                        <input type="date" id="tanggalKirim" required>
+                        <small class="error-text" data-error-for="tanggalKirim"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="noSuratKeluar">No. Surat</label>
+                        <input type="text" id="noSuratKeluar" maxlength="50" placeholder="cth. 045/HUM/XII/2026" required>
+                        <small class="error-text" data-error-for="noSuratKeluar"></small>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="tujuanSurat">Tujuan</label>
-                    <input type="text" id="tujuanSurat" name="pihak" maxlength="100" required>
+                    <input type="text" id="tujuanSurat" maxlength="100" required>
                     <small class="error-text" data-error-for="tujuanSurat"></small>
                 </div>
                 <div class="form-group">
                     <label for="perihalKeluar">Perihal</label>
-                    <textarea id="perihalKeluar" name="perihal" rows="3" maxlength="300" required></textarea>
+                    <textarea id="perihalKeluar" rows="3" maxlength="300" required></textarea>
                     <small class="error-text" data-error-for="perihalKeluar"></small>
                 </div>
-                <button type="submit" class="btn btn-success">Simpan</button>
-                <button type="button" class="btn btn-muted" data-close>Batal</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
             </form>
         </div>
     </div>
@@ -234,12 +331,12 @@
             <form id="form-pinjam" novalidate>
                 <div class="form-group">
                     <label for="namaPeminjam">Nama Peminjam</label>
-                    <input type="text" id="namaPeminjam" name="namaPeminjam" maxlength="60" required>
+                    <input type="text" id="namaPeminjam" maxlength="60" required>
                     <small class="error-text" data-error-for="namaPeminjam"></small>
                 </div>
                 <div class="form-group">
                     <label for="jenisArsip">Jenis Arsip</label>
-                    <select id="jenisArsip" name="jenisArsip" required>
+                    <select id="jenisArsip" required>
                         <option value="">Pilih Jenis Arsip</option>
                         <option value="Surat Masuk">Surat Masuk</option>
                         <option value="Surat Keluar">Surat Keluar</option>
@@ -248,18 +345,22 @@
                     </select>
                     <small class="error-text" data-error-for="jenisArsip"></small>
                 </div>
-                <div class="form-group">
-                    <label for="tanggalPinjam">Tanggal Pinjam</label>
-                    <input type="date" id="tanggalPinjam" name="tanggalPinjam" required>
-                    <small class="error-text" data-error-for="tanggalPinjam"></small>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tanggalPinjam">Tanggal Pinjam</label>
+                        <input type="date" id="tanggalPinjam" required>
+                        <small class="error-text" data-error-for="tanggalPinjam"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="tanggalKembali">Batas Kembali</label>
+                        <input type="date" id="tanggalKembali" required>
+                        <small class="error-text" data-error-for="tanggalKembali"></small>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="tanggalKembali">Batas Tanggal Kembali</label>
-                    <input type="date" id="tanggalKembali" name="tanggalKembali" required>
-                    <small class="error-text" data-error-for="tanggalKembali"></small>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" data-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
                 </div>
-                <button type="submit" class="btn btn-success">Simpan</button>
-                <button type="button" class="btn btn-muted" data-close>Batal</button>
             </form>
         </div>
     </div>
@@ -267,9 +368,10 @@
     <!-- Modal: Konfirmasi -->
     <div id="modal-confirm" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
         <div class="modal-content modal-sm">
+            <span class="confirm-icon"><svg><use href="#i-alert"/></svg></span>
             <p id="confirmText">Yakin?</p>
-            <div class="text-right">
-                <button class="btn btn-muted" data-close>Batal</button>
+            <div class="modal-actions">
+                <button class="btn btn-light" data-close>Batal</button>
                 <button class="btn btn-danger" id="confirmYes">Ya, lanjutkan</button>
             </div>
         </div>

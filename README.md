@@ -1,4 +1,4 @@
-# Sistem Informasi Kearsipan Dinamis
+# Arsipku — Sistem Informasi Kearsipan Dinamis
 
 Aplikasi web untuk mengelola arsip dinamis: **surat masuk**, **surat keluar**, dan **peminjaman arsip**. Dibuat dengan HTML, CSS, dan JavaScript murni (tanpa framework) dan di-deploy ke Vercel.
 
@@ -13,7 +13,8 @@ Aplikasi web untuk mengelola arsip dinamis: **surat masuk**, **surat keluar**, d
 - Pencarian dan filter status di setiap tabel
 - Export tabel ke CSV, backup & restore seluruh data ke/dari JSON
 - Data tersimpan di `localStorage` (tidak hilang saat halaman di-refresh)
-- Routing berbasis hash (`#/surat-masuk`, dst.), responsif untuk HP
+- Routing berbasis hash (`#/surat-masuk`, dst.)
+- Tampilan modern: sidebar navigasi, dashboard berikon, halaman login dua kolom, responsif untuk HP
 
 ## Struktur Proyek
 
@@ -33,7 +34,11 @@ Cukup buka `index.html` di browser, atau pakai ekstensi **Live Server** di VS Co
 
 Login di aplikasi ini hanya menyimpan identitas sesi di browser, **bukan** autentikasi sungguhan. Data tersimpan per browser, jadi tiap perangkat punya datanya sendiri. Untuk produksi, langkah lanjutnya adalah menambahkan backend + database (misalnya Laravel + MySQL, atau Supabase).
 
-## Riwayat Perubahan (v1 → v2)
+## Riwayat Perubahan
+
+**v2.1:** desain ulang antarmuka (sidebar, dashboard, login baru) dan penggantian nama menjadi Arsipku.
+
+**v1 → v2:**
 
 - Memperbaiki fungsi `formatDate` dan `logout` yang hilang/terpotong
 - Menutup celah XSS (input pengguna kini di-escape sebelum ditampilkan)

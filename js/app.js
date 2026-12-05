@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
-   Sistem Informasi Kearsipan Dinamis - v2.0
+   Arsipku — Sistem Informasi Kearsipan Dinamis v2.1
    Vanilla JS, data disimpan di localStorage.
    ========================================================= */
 
@@ -205,6 +205,9 @@ function enterApp() {
     $('#userNIM').textContent = state.user.nim;
     $('#aboutNama').textContent = state.user.name;
     $('#aboutNIM').textContent = state.user.nim;
+    $('#welcomeName').textContent = state.user.name.split(' ')[0];
+    $('#userAvatar').textContent = state.user.name
+        .split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
     $('#loginPage').classList.add('hidden');
     $('#app').classList.remove('hidden');
     if (!location.hash) location.hash = '#/home';
@@ -213,6 +216,13 @@ function enterApp() {
 
 // ---------- Routing berbasis hash (#/surat-masuk, dst.) ----------
 const PAGES = ['home', 'surat-masuk', 'surat-keluar', 'peminjaman', 'tentang'];
+const PAGE_TITLES = {
+    'home': 'Dashboard',
+    'surat-masuk': 'Surat Masuk',
+    'surat-keluar': 'Surat Keluar',
+    'peminjaman': 'Peminjaman Arsip',
+    'tentang': 'Tentang Sistem'
+};
 
 function route() {
     if (!state.user) return;
@@ -221,6 +231,9 @@ function route() {
 
     $$('.page').forEach((p) => p.classList.add('hidden'));
     $('#page-' + page).classList.remove('hidden');
+    $('#pageTitle').textContent = PAGE_TITLES[page];
+    document.title = `${PAGE_TITLES[page]} · Arsipku`;
+    toggleSidebar(false);
     $$('.nav-link').forEach((a) => {
         const active = a.dataset.page === page;
         a.classList.toggle('active', active);
@@ -230,6 +243,14 @@ function route() {
     renderAll();
 }
 window.addEventListener('hashchange', route);
+
+// ---------- Sidebar (mobile) ----------
+function toggleSidebar(open) {
+    $('#sidebar').classList.toggle('open', open);
+    $('#sidebarBackdrop').classList.toggle('show', open);
+}
+$('#menuBtn').addEventListener('click', () => toggleSidebar(true));
+$('#sidebarBackdrop').addEventListener('click', () => toggleSidebar(false));
 
 // ---------- Konfigurasi modul surat (masuk & keluar) ----------
 const SURAT = {
@@ -333,8 +354,8 @@ function renderSurat(type) {
             <td>${escapeHTML(s.pihak)}</td>
             <td>${escapeHTML(s.perihal)}</td>
             <td class="actions">
-                <button class="btn btn-secondary btn-sm" data-action="edit" data-type="${type}" data-id="${s.id}">Edit</button>
-                <button class="btn btn-danger btn-sm" data-action="delete" data-type="${type}" data-id="${s.id}">Hapus</button>
+                <button class="btn btn-ghost btn-sm" data-action="edit" data-type="${type}" data-id="${s.id}">Edit</button>
+                <button class="btn btn-ghost-danger btn-sm" data-action="delete" data-type="${type}" data-id="${s.id}">Hapus</button>
             </td>
         </tr>`).join('');
 }
@@ -424,9 +445,9 @@ function renderPinjam() {
             <td>${formatDate(p.tanggalKembali)}</td>
             <td>${statusBadge(p)}</td>
             <td class="actions">
-                ${p.tanggalDikembalikan ? '' : `<button class="btn btn-success btn-sm" data-action="return" data-id="${p.id}">Kembalikan</button>
-                <button class="btn btn-secondary btn-sm" data-action="edit" data-type="pinjam" data-id="${p.id}">Edit</button>`}
-                <button class="btn btn-danger btn-sm" data-action="delete" data-type="pinjam" data-id="${p.id}">Hapus</button>
+                ${p.tanggalDikembalikan ? '' : `<button class="btn btn-ghost-success btn-sm" data-action="return" data-id="${p.id}">Kembalikan</button>
+                <button class="btn btn-ghost btn-sm" data-action="edit" data-type="pinjam" data-id="${p.id}">Edit</button>`}
+                <button class="btn btn-ghost-danger btn-sm" data-action="delete" data-type="pinjam" data-id="${p.id}">Hapus</button>
             </td>
         </tr>`).join('');
 }
@@ -581,4 +602,7 @@ $('#importJsonInput').addEventListener('change', async (e) => {
 
 // ---------- Inisialisasi ----------
 $('#year').textContent = new Date().getFullYear();
+$('#todayLabel').textContent = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+});
 if (state.user) enterApp();
